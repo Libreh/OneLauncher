@@ -22,7 +22,7 @@ fn fail(message: impl Into<String>) -> LauncherError {
     LauncherError::Server(message.into())
 }
 
-async fn version_info(state: &LauncherState, mc_version: &str) -> LauncherResult<VersionInfo> {
+pub(super) async fn version_info(state: &LauncherState, mc_version: &str) -> LauncherResult<VersionInfo> {
     let mc = state.services.mc();
     let mut metadata = state.metadata.lock().await;
     let (version, _, _) =
@@ -90,7 +90,7 @@ pub async fn java_for(state: &LauncherState, server: &LocalServer) -> LauncherRe
     ))
 }
 
-async fn download(
+pub(super) async fn download(
     state: &LauncherState,
     url: &str,
     dest: &Path,

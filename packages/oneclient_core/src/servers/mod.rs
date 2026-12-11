@@ -1,4 +1,5 @@
 mod backups;
+mod icons;
 mod install;
 mod mods;
 mod players;
@@ -12,6 +13,7 @@ pub use backups::{
     BackupInfo, create_backup, create_backup_if, is_own_backup, list_backups, reset_world, restore_backup, world_folders,
     world_has_links, world_name,
 };
+pub use icons::{IconTexture, TextureKind, icon_textures, set_icon_texture};
 pub use install::{
     ImportGuess, PackInfo, Progress, copy_from_instance, detect_import, download_pack,
     add_blocked_files, install_server, java_for, pack_icon, platform_available,
