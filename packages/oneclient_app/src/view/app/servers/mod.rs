@@ -1,5 +1,6 @@
 mod console;
 mod create;
+mod icon_picker;
 mod list;
 mod mods;
 mod motd;

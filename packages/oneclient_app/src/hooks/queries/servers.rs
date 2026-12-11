@@ -187,6 +187,49 @@ pub fn use_platform_available(
     use_query(Query::new((platform, mc_version), PlatformAvailableQuery))
 }
 
+// Keyed like ServerIcon so the renderer caches each texture once
+#[derive(Clone, Debug, PartialEq)]
+pub struct IconTexture {
+    pub key: String,
+    pub name: String,
+    pub kind: servers::TextureKind,
+    pub bytes: bytes::Bytes,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub struct IconTexturesQuery;
+
+impl QueryCapability for IconTexturesQuery {
+    type Ok = Vec<IconTexture>;
+    type Err = LauncherError;
+    type Keys = String;
+
+    async fn run(&self, mc_version: &Self::Keys) -> Result<Self::Ok, Self::Err> {
+        let mc_version = mc_version.clone();
+        crate::launcher::off_ui(async move {
+            let state = crate::launcher::state()?;
+            let found = servers::icon_textures(&state, &mc_version).await?;
+            Ok(found
+                .into_iter()
+                .map(|texture| IconTexture {
+                    key: format!(
+                        "icon-texture:{mc_version}:{:?}:{}",
+                        texture.kind, texture.name
+                    ),
+                    name: texture.name,
+                    kind: texture.kind,
+                    bytes: texture.png.into(),
+                })
+                .collect())
+        })
+        .await
+    }
+}
+
+pub fn use_icon_textures(mc_version: String) -> UseQuery<IconTexturesQuery> {
+    use_query(Query::new(mc_version, IconTexturesQuery))
+}
+
 #[derive(Clone, Debug, PartialEq, Default)]
 pub struct ServerRun {
     pub world_size: u64,

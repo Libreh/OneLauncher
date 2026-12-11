@@ -6,6 +6,7 @@ use freya::prelude::*;
 use freya::router::RouterContext;
 use oneclient_core::servers::{self as core, LocalServer};
 
+use super::icon_picker::IconPicker;
 use super::{list_preview, none};
 use crate::Route;
 use crate::components::{
@@ -1271,6 +1272,7 @@ impl Component for MotdRow {
         let live = use_server_hub().get(&self.server.id);
         let max = self.files.props.get_or("max-players", "20");
         let icon_id = self.server.id.clone();
+        let mut picking = use_state(|| false);
 
         let change_icon = Button::new()
             .secondary()
@@ -1293,16 +1295,39 @@ impl Component for MotdRow {
             })
             .text(t("oneclient.servers.settings.motd.change_icon"));
 
-        super::motd::motd_card(
-            editor,
-            list_preview(
-                &self.server,
-                self.files.icon.clone(),
-                &motd.read(),
-                format!("{}/{max}", live.players.len()),
-            ),
-            Some(change_icon.into_element()),
-        )
+        let pick_texture = Button::new()
+            .secondary()
+            .on_press(move |_| picking.set(true))
+            .child(Icon::new(IconType::Cube01).size(14.))
+            .text(t("oneclient.servers.settings.motd.pick_texture"));
+
+        let actions = rect()
+            .horizontal()
+            .spacing(8.)
+            .child(pick_texture)
+            .child(change_icon)
+            .into_element();
+
+        rect()
+            .width(Size::fill())
+            .child(super::motd::motd_card(
+                editor,
+                list_preview(
+                    &self.server,
+                    self.files.icon.clone(),
+                    &motd.read(),
+                    format!("{}/{max}", live.players.len()),
+                ),
+                Some(actions),
+            ))
+            .maybe_child(picking.read().then(|| {
+                IconPicker {
+                    server_id: self.server.id.clone(),
+                    mc_version: self.server.mc_version.clone(),
+                    on_close: EventHandler::new(move |()| picking.set(false)),
+                }
+                .into_element()
+            }))
     }
 }
 

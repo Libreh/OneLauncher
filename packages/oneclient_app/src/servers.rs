@@ -1891,6 +1891,17 @@ pub fn set_icon(id: String, source: std::path::PathBuf) {
     );
 }
 
+pub fn set_icon_texture(id: String, png: Vec<u8>) {
+    run(
+        id.clone(),
+        t("oneclient.servers.settings.motd.icon_failed"),
+        async move {
+            let _files = hold(&FILES, &id).await?;
+            servers::set_icon_texture(&servers::server_dir(&id)?, png).await
+        },
+    );
+}
+
 pub fn seed_icon(id: String, bytes: Vec<u8>) {
     if !launcher::state().is_ok_and(|state| servers::InUse::begin(&state).is_ok()) {
         return;
