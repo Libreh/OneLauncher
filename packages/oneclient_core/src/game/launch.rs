@@ -655,6 +655,12 @@ async fn start(
             .send();
     }
 
+    let iso_key = crate::game::keybinds::iso_key_name(
+        version_info.libraries.iter().map(|lib| lib.name.as_str()),
+        &jvm_args,
+    );
+    crate::game::keybinds::translate_iso_key(&cwd, iso_key).await;
+
     tracing::info!(
         cluster_id,
         java = %java.absolute_path,
